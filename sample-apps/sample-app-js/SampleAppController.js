@@ -42,6 +42,9 @@ var SampleAppController = /** @class */ (function () {
             SampleAppUtilities.setupAndFadeInMainUIOnInitializationSuccess();
             // Set your FaceTec Device SDK Customizations.
             _this.themeHelpers.setAppTheme(_this.themeHelpers.getCurrentTheme());
+            if (window.VerificationFlow) {
+                window.VerificationFlow.setStatus("Ready to Verify", "Press Verify to begin a liveness check.", "neutral");
+            }
             // Set the sound files that are to be used for Vocal Guidance.
             SampleAppUtilities.setVocalGuidanceSoundFiles();
             // Set the strings to be used for group names, field names, and placeholder texts for the FaceTec ID Scan User OCR Confirmation Screen.
@@ -53,11 +56,33 @@ var SampleAppController = /** @class */ (function () {
             SampleAppUtilities.fadeInMainUIContainer();
             DeveloperStatusMessages.logInitializationErrorResult(initializationError);
         };
-        // Initiate a 3D Liveness Check.
+        // Start a server-tracked verification attempt before showing the FaceTec UI.
         this.onLivenessCheckPressed = function () {
-            SampleAppUtilities.fadeOutMainUIAndPrepareForSession();
-            SampleAppController.demonstrationExternalDatabaseRefID = "";
-            _this.faceTecSDKInstance.start3DLiveness(new SessionRequestProcessor());
+            var startFaceTecSession = function () {
+                if (window.VerificationFlow) {
+                    window.VerificationFlow.setStatus("Verifying…", "Follow the FaceTec instructions to complete the liveness check.", "neutral");
+                }
+                SampleAppUtilities.fadeOutMainUIAndPrepareForSession();
+                SampleAppController.demonstrationExternalDatabaseRefID = "";
+                _this.faceTecSDKInstance.start3DLiveness(new SessionRequestProcessor());
+            };
+
+            if (window.VerificationFlow) {
+                var button = document.getElementById("liveness-button");
+                if (button) button.disabled = true;
+                window.VerificationFlow.beginLivenessAttempt().then(function () {
+                    startFaceTecSession();
+                }).catch(function (error) {
+                    if (button) button.disabled = false;
+                    window.VerificationFlow.setStatus(
+                        "Could Not Start",
+                        error && error.message ? error.message : "Could not start verification. Please try again.",
+                        "failure"
+                    );
+                });
+            } else {
+                startFaceTecSession();
+            }
         };
         // Initiate a 3D Liveness Check, then storing the 3D FaceMap in the Database, also known as "Enrollment".  A random enrollmentIdentifier is generated each time to guarantee uniqueness.
         this.onEnrollUserPressed = function () {
@@ -150,7 +175,11 @@ var SampleAppController = /** @class */ (function () {
     // Handle the FaceTec Session result returned on FaceTec SDK exit
     SampleAppController.demonstrateHandlingFaceTecExit = function (FaceTecSessionResult) {
         DeveloperStatusMessages.logSessionStatusOnFaceTecExit(FaceTecSessionResult.status);
-        if (FaceTecSessionResult.status === FaceTecSDK.FaceTecSessionStatus.SessionCompleted) {
+        var livenessSessionCompleted = FaceTecSessionResult.status === FaceTecSDK.FaceTecSessionStatus.SessionCompleted;
+        if (window.VerificationFlow) {
+            window.VerificationFlow.onFaceTecExit(livenessSessionCompleted);
+        }
+        if (livenessSessionCompleted) {
             if (SampleAppController.latestOfficialIDPhoto.length > 0) {
                 // Case: Official ID Photo Session completed successfully
                 // Show the Official ID Photo results screen if the session is an Official ID Photo session

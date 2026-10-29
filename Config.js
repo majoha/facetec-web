@@ -22,7 +22,7 @@ export var Config = (function () {
     // NOTE: This function is auto-populated by the FaceTec SDK Configuration Wizard based on your UI Customizations you picked in the Configuration Wizard GUI.
     function retrieveConfigurationWizardCustomization(FaceTecSDK) {
         var sdkImageDirectory = "../../core-sdk/FaceTec_images/";
-        
+
         // For Color Customization
         var outerBackgroundColor = "#ffffff";
         var frameColor = "#ffffff";
@@ -30,7 +30,7 @@ export var Config = (function () {
         var ovalColor = "#417FB2";
         var dualSpinnerColor = "#417FB2";
         var textColor = "#417FB2";
-        var buttonAndFeedbackBarColor =  "#417FB2";
+        var buttonAndFeedbackBarColor = "#417FB2";
         var buttonAndFeedbackBarTextColor = "#ffffff";
         var buttonColorHighlight = "#396E99";
         var buttonColorDisabled = "#B9CCDE";
@@ -45,12 +45,12 @@ export var Config = (function () {
         // For Image Customization
         var yourAppLogoImage = sdkImageDirectory + "FaceTec_your_app_logo.png";
         var securityWatermarkImage = FaceTecSDK.FaceTecSecurityWatermarkImage.FaceTec;
-        
+
 
         // Set a Default Customization
         var defaultCustomization = new FaceTecSDK.FaceTecCustomization();
 
-        
+
         // Set Frame Customization
         defaultCustomization.frameCustomization.borderCornerRadius = frameCornerRadius;
         defaultCustomization.frameCustomization.backgroundColor = frameColor;
@@ -117,25 +117,25 @@ export var Config = (function () {
         defaultCustomization.initialLoadingAnimationCustomization.backgroundColor = buttonAndFeedbackBarTextColor;
         defaultCustomization.initialLoadingAnimationCustomization.foregroundColor = buttonAndFeedbackBarColor;
 
-        
+
         return defaultCustomization;
     };
 
-    
+
     function retrieveLowLightConfigurationWizardCustomization(FaceTecSDK) {
         var defaultCustomization = retrieveConfigurationWizardCustomization(FaceTecSDK);
         this.currentLowLightCustomization = defaultCustomization;
         return defaultCustomization;
     }
-    
-        
+
+
     function retrieveDynamicDimmingConfigurationWizardCustomization(FaceTecSDK) {
         var defaultCustomization = retrieveConfigurationWizardCustomization(FaceTecSDK);
         this.currentDynamicDimmingCustomization = defaultCustomization;
         return defaultCustomization;
     }
-    
-    
+
+
     var currentCustomization;
     var currentLowLightCustomization;
     var currentDynamicDimmingCustomization;
