@@ -83,6 +83,7 @@
   <script>
     const screen = document.querySelector('#screen');
     const back = document.querySelector('#back');
+    const API_BASE_URL = 'https://verificationapi-pqwd.onrender.com';
     let page = 'start';
     let photoUrl = '';
     const views = {
@@ -103,7 +104,27 @@
       const copy = screen.querySelector('[data-copy]');
       if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText('123456'); copy.textContent = 'Copied'; } catch { alert('123456'); } };
       const check = screen.querySelector('[data-check]');
-      if (check) check.onclick = () => { const result = screen.querySelector('#checkResult'); result.textContent = 'Code checked. The code is valid.'; result.classList.remove('hidden'); };
+      if (check) check.onclick = async () => {
+        const input = screen.querySelector('#codeInput');
+        const result = screen.querySelector('#checkResult');
+        const code = input.value.trim();
+        result.classList.remove('hidden');
+        if (!/^\d{6}$/.test(code)) { result.textContent = 'Enter a six-digit code.'; return; }
+        check.disabled = true;
+        result.textContent = 'Checking code…';
+        try {
+          const response = await fetch(API_BASE_URL + '/checkCode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.message || 'The verification server could not check this code.');
+          result.textContent = data.valid === true ? 'Verified. This code is valid and has been used.' : (data.message || 'This code is invalid, expired, or already used.');
+        } catch (error) {
+          result.textContent = error.message || 'Could not connect to the verification server.';
+        } finally { check.disabled = false; }
+      };
     }
     back.onclick = () => show('start'); show('start');
   </script>
