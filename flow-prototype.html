@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#162A56">
+  <title>Genu.me — Flow Prototype</title>
+  <style>
+    :root { color-scheme: light; --navy:#162A56; --teal:#6EADAE; --mustard:#E3B35B; --ink:#25324a; --muted:#687386; --paper:#f5f7fa; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; padding:20px 16px 40px; background:var(--paper); color:var(--ink); font-family:"Copperplate", "Arial Narrow", Arial, sans-serif; }
+    .app { max-width:540px; margin:0 auto }
+    header { display:flex; align-items:center; gap:14px; min-height:54px; margin-bottom:20px }
+    .back { border:0; background:transparent; color:var(--navy); font-size:16px; padding:10px 4px; cursor:pointer }
+    .brand { margin:auto; color:var(--navy); font-size:32px; font-weight:800; letter-spacing:-2px }
+    .brand span { color:var(--teal) }
+    .step-tag { display:inline-block; padding:7px 11px; border-radius:20px; background:#e9edf4; color:var(--navy); font:700 12px Arial,sans-serif; letter-spacing:.04em }
+    .card { background:#fff; border:1px solid #e3e7ed; border-radius:22px; padding:28px 22px; box-shadow:0 12px 32px #162a5610 }
+    h1 { color:var(--navy); font-size:27px; line-height:1.15; margin:18px 0 10px }
+    p { color:var(--muted); line-height:1.55; margin:8px 0 20px }
+    .actions { display:grid; gap:12px; margin-top:22px }
+    button.primary, button.secondary { width:100%; min-height:54px; border-radius:14px; padding:14px 18px; font-size:16px; font-weight:700; cursor:pointer }
+    .primary { border:0; background:var(--navy); color:#fff }
+    .primary:hover { background:#203a70 }
+    .secondary { border:2px solid var(--navy); background:white; color:var(--navy) }
+    .accent { color:var(--navy); background:var(--mustard) }
+    .field { display:block; width:100%; min-height:54px; border:1px solid #cbd2dc; border-radius:12px; padding:12px 14px; font-size:18px; letter-spacing:.14em }
+    .upload { border:2px dashed #b9c4d3; border-radius:16px; padding:26px 16px; text-align:center; color:var(--muted); background:#fafbfd }
+    .upload input { display:block; width:100%; margin-top:14px; font-size:14px; letter-spacing:normal }
+    .preview { display:none; max-width:100%; max-height:240px; margin:16px auto 0; border-radius:12px }
+    .notice { border-radius:12px; padding:13px 14px; background:#edf6f6; color:#315d60; font:14px/1.45 Arial,sans-serif }
+    .code { margin:18px 0; text-align:center; color:var(--navy); font:800 38px Arial,sans-serif; letter-spacing:.22em }
+    .small { text-align:center; color:var(--muted); font:13px/1.5 Arial,sans-serif }
+    .hidden { display:none !important }
+    @media (min-width:600px) { body { padding-top:40px } .card { padding:36px } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><button class="back" id="back" aria-label="Back">← Back</button><div class="brand">genu<span>.</span>me</div><div style="width:68px"></div></header>
+    <section class="card" id="screen"></section>
+    <p class="small">Flow prototype · FaceTec, server verification and advertising are demo placeholders.</p>
+  </main>
+  <script>
+    const screen = document.querySelector('#screen');
+    const back = document.querySelector('#back');
+    let page = 'start';
+    let photoUrl = '';
+    const views = {
+      start: `<span class="step-tag">START · BOTH PEOPLE</span><h1>Before you go further, get a Genu.</h1><p>Choose what you need to do. Create a verified code to share, or check a code someone sent you.</p><div class="actions"><button class="primary" data-go="photo">Create a Genu <small>· Person B</small></button><button class="secondary" data-go="search">Search with a code <small>· Person A</small></button></div>`,
+      photo: `<span class="step-tag">2A · PERSON B</span><h1>Add a photo</h1><p>Upload a clear photo of yourself. In the planned flow, this photo will be compared with the live FaceTec session.</p><label class="upload">Choose a photo<input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Selected photo preview"></label><div class="actions"><button class="primary" data-next-photo>Continue to FaceTec · 3A</button></div>`,
+      face: `<span class="step-tag">3A · PERSON B</span><h1>Confirm it’s really you</h1><p>FaceTec liveness and matching the uploaded photo will happen here. A code must only be issued after the backend confirms success.</p><div class="notice">Demo step: no camera session starts and no verification code is generated in this prototype.</div><div class="actions"><button class="primary" data-go="ad">Simulate successful verification</button></div>`,
+      ad: `<span class="step-tag">4A · PERSON B</span><h1>Thanks for verifying</h1><p>This is where the ad would appear after successful verification and before the code screen.</p><div class="notice">Demo ad placeholder · no Google ad is loaded.</div><div class="actions"><button class="primary accent" data-go="code">Continue to code · 5A</button></div>`,
+      code: `<span class="step-tag">5A · PERSON B</span><h1>Your Genu code</h1><p>Share this demo code with Person A. In the live flow, the server will create and validate a real one-time code.</p><div class="code">123456</div><div class="actions"><button class="primary" data-copy>Copy code</button><button class="secondary" data-go="photo">Create new</button><button class="secondary" data-go="start">Back to Start</button></div>`,
+      search: `<span class="step-tag">1B · PERSON A</span><h1>Received a code?</h1><p>Enter the six-digit code Person B shared. The server will check whether it is valid and unused.</p><label for="codeInput">Verification code</label><input class="field" id="codeInput" inputmode="numeric" maxlength="6" placeholder="123456"><div class="actions"><button class="primary" data-check>Check code</button><button class="secondary" data-go="start">Back to Start</button></div><p id="checkResult" class="notice hidden" aria-live="polite"></p>`
+    };
+    function show(next) { page = next; screen.innerHTML = views[page]; back.classList.toggle('hidden', page === 'start'); wire(); }
+    function wire() {
+      screen.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+      const photo = screen.querySelector('#photo');
+      if (photo) photo.onchange = () => { const f = photo.files[0]; if (!f) return; if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(f); const img = screen.querySelector('#preview'); img.src = photoUrl; img.style.display = 'block'; };
+      const continuePhoto = screen.querySelector('[data-next-photo]');
+      if (continuePhoto) continuePhoto.onclick = () => photo?.files.length ? show('face') : alert('Choose a photo to continue.');
+      const copy = screen.querySelector('[data-copy]');
+      if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText('123456'); copy.textContent = 'Copied'; } catch { alert('Demo code: 123456'); } };
+      const check = screen.querySelector('[data-check]');
+      if (check) check.onclick = () => { const result = screen.querySelector('#checkResult'); result.textContent = 'Demo only: this prototype does not contact the verification server.'; result.classList.remove('hidden'); };
+    }
+    back.onclick = () => show('start'); show('start');
+  </script>
+</body>
+</html>
