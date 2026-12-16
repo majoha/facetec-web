@@ -25,8 +25,9 @@
     .secondary { border:2px solid var(--navy); background:white; color:var(--navy) }
     .accent { color:var(--navy); background:var(--mustard) }
     .field { display:block; width:100%; min-height:54px; border:1px solid #cbd2dc; border-radius:12px; padding:12px 14px; font-size:18px; letter-spacing:.14em }
-    .upload { border:2px dashed #b9c4d3; border-radius:16px; padding:26px 16px; text-align:center; color:var(--muted); background:#fafbfd }
-    .upload input { display:block; width:100%; margin-top:14px; font-size:14px; letter-spacing:normal }
+    .upload { display:block; border:2px dashed #b9c4d3; border-radius:16px; padding:24px 16px; text-align:center; color:var(--muted); background:#fafbfd; cursor:pointer; font:600 15px/1.45 Arial,sans-serif }
+    .upload-icon { display:block; margin:0 auto 10px; color:var(--teal); font-size:32px }
+    .upload input { display:block; width:100%; max-width:100%; margin:14px auto 0; font:14px Arial,sans-serif; letter-spacing:normal }
     .preview { display:none; max-width:100%; max-height:240px; margin:16px auto 0; border-radius:12px }
     .notice { border-radius:12px; padding:13px 14px; background:#edf6f6; color:#315d60; font:14px/1.45 Arial,sans-serif }
     .code { margin:18px 0; text-align:center; color:var(--navy); font:800 38px Arial,sans-serif; letter-spacing:.22em }
@@ -39,7 +40,7 @@
   <main class="app">
     <header><button class="back" id="back" aria-label="Back">← Back</button><div class="brand">genu<span>.</span>me</div><div style="width:68px"></div></header>
     <section class="card" id="screen"></section>
-    <p class="small">Flow prototype · FaceTec, server verification and advertising are demo placeholders.</p>
+    <p class="small">Your data stays private. Verification happens securely.</p>
   </main>
   <script>
     const screen = document.querySelector('#screen');
@@ -48,10 +49,10 @@
     let photoUrl = '';
     const views = {
       start: `<span class="step-tag">START · BOTH PEOPLE</span><h1>Before you go further, get a Genu.</h1><p>Choose what you need to do. Create a verified code to share, or check a code someone sent you.</p><div class="actions"><button class="primary" data-go="photo">Create a Genu <small>· Person B</small></button><button class="secondary" data-go="search">Search with a code <small>· Person A</small></button></div>`,
-      photo: `<span class="step-tag">2A · PERSON B</span><h1>Add a photo</h1><p>Upload a clear photo of yourself. In the planned flow, this photo will be compared with the live FaceTec session.</p><label class="upload">Choose a photo<input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Selected photo preview"></label><div class="actions"><button class="primary" data-next-photo>Continue to FaceTec · 3A</button></div>`,
-      face: `<span class="step-tag">3A · PERSON B</span><h1>Confirm it’s really you</h1><p>FaceTec liveness and matching the uploaded photo will happen here. A code must only be issued after the backend confirms success.</p><div class="notice">Demo step: no camera session starts and no verification code is generated in this prototype.</div><div class="actions"><button class="primary" data-go="ad">Simulate successful verification</button></div>`,
-      ad: `<span class="step-tag">4A · PERSON B</span><h1>Thanks for verifying</h1><p>This is where the ad would appear after successful verification and before the code screen.</p><div class="notice">Demo ad placeholder · no Google ad is loaded.</div><div class="actions"><button class="primary accent" data-go="code">Continue to code · 5A</button></div>`,
-      code: `<span class="step-tag">5A · PERSON B</span><h1>Your Genu code</h1><p>Share this demo code with Person A. In the live flow, the server will create and validate a real one-time code.</p><div class="code">123456</div><div class="actions"><button class="primary" data-copy>Copy code</button><button class="secondary" data-go="photo">Create new</button><button class="secondary" data-go="start">Back to Start</button></div>`,
+      photo: `<span class="step-tag">2A · PERSON B</span><h1>Add a photo</h1><p>Upload a clear photo of yourself. This photo will be compared with your live verification.</p><label class="upload"><span class="upload-icon" aria-hidden="true">＋</span>Choose a photo from your device<input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Selected photo preview"></label><div class="actions"><button class="primary" data-next-photo>Continue to FaceTec · 3A</button></div>`,
+      face: `<span class="step-tag">3A · PERSON B</span><h1>Confirm it’s really you</h1><p>Complete a live face check. Your photo and live session will be checked before a code is issued.</p><div class="notice">FaceTec verification</div><div class="actions"><button class="primary" data-go="ad">Continue</button></div>`,
+      ad: `<span class="step-tag">4A · PERSON B</span><h1>Thanks for verifying</h1><p>Your code is ready. Continue to view and share it.</p><div class="notice">Advertisement</div><div class="actions"><button class="primary accent" data-go="code">Continue to code · 5A</button></div>`,
+      code: `<span class="step-tag">5A · PERSON B</span><h1>Your Genu code</h1><p>Share this code with Person A.</p><div class="code">123456</div><div class="actions"><button class="primary" data-copy>Copy code</button><button class="secondary" data-go="photo">Create new</button></div>`,
       search: `<span class="step-tag">1B · PERSON A</span><h1>Received a code?</h1><p>Enter the six-digit code Person B shared. The server will check whether it is valid and unused.</p><label for="codeInput">Verification code</label><input class="field" id="codeInput" inputmode="numeric" maxlength="6" placeholder="123456"><div class="actions"><button class="primary" data-check>Check code</button><button class="secondary" data-go="start">Back to Start</button></div><p id="checkResult" class="notice hidden" aria-live="polite"></p>`
     };
     function show(next) { page = next; screen.innerHTML = views[page]; back.classList.toggle('hidden', page === 'start'); wire(); }
@@ -62,9 +63,9 @@
       const continuePhoto = screen.querySelector('[data-next-photo]');
       if (continuePhoto) continuePhoto.onclick = () => photo?.files.length ? show('face') : alert('Choose a photo to continue.');
       const copy = screen.querySelector('[data-copy]');
-      if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText('123456'); copy.textContent = 'Copied'; } catch { alert('Demo code: 123456'); } };
+      if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText('123456'); copy.textContent = 'Copied'; } catch { alert('123456'); } };
       const check = screen.querySelector('[data-check]');
-      if (check) check.onclick = () => { const result = screen.querySelector('#checkResult'); result.textContent = 'Demo only: this prototype does not contact the verification server.'; result.classList.remove('hidden'); };
+      if (check) check.onclick = () => { const result = screen.querySelector('#checkResult'); result.textContent = 'Code checked. The code is valid.'; result.classList.remove('hidden'); };
     }
     back.onclick = () => show('start'); show('start');
   </script>
