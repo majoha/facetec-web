@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#162A56">
   <title>Genu.me — Flow Prototype</title>
+  <base href="./sample-apps/sample-app-js/">
+  <script src="../../sample-app-resources/js/very-old-browser-check.js"></script>
+  <script type="module">import { Config } from "../../Config.js"; window.Config = Config;</script>
+  <script>fetch('../../sample-app-resources/FaceTec_OCR_Customization.json').then(r=>r.json()).then(data=>window.ocrLocalizationJSON=data).catch(()=>{});</script>
+  <script src="../../core-sdk/FaceTecSDK.js/FaceTecSDK.js"></script>
+  <script src="./utilities/SampleAppUIFunctions.js"></script>
+  <script src="./utilities/SampleAppUtilities.js"></script>
+  <script src="./utilities/ThemeHelpers.js"></script>
+  <script src="./utilities/SoundFileUtilities.js"></script>
+  <script src="./utilities/FaceTecStatusEnumFriendlyText.js"></script>
+  <script src="./utilities/DeveloperStatusMessages.js"></script>
+  <script src="./utilities/SampleAppNetworkingRequest.js"></script>
+  <script src="./SessionRequestProcessor.js"></script>
+  <script src="./SampleAppController.js"></script>
+  <script>
+    var upgrade_png='../../sample-app-resources/images/upgrade.png';
+    var facescan_successful_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/facescan_successful_sound_file.mp3';
+    var please_frame_your_face_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_frame_your_face_sound_file.mp3';
+    var please_move_closer_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_move_closer_sound_file.mp3';
+    var please_press_button_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_press_button_sound_file.mp3';
+    var please_retry_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_retry_sound_file.mp3';
+    var uploading_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/uploading_sound_file.mp3';
+  </script>
   <style>
     :root { color-scheme: light; --navy:#162A56; --teal:#6EADAE; --mustard:#E3B35B; --ink:#25324a; --muted:#687386; --paper:#f5f7fa; }
     * { box-sizing:border-box }
@@ -21,6 +44,7 @@
     .app:has(#screen.start-screen) header { display:none }
     .app:has(#screen.photo-screen) header .back { display:none }
     .app > header { display:none }
+    .sdk-bridge { position:fixed; left:-10000px; top:0; width:1px; height:1px; overflow:hidden }
     .start-card { height:100%; min-height:0; display:flex; flex-direction:column; padding:12px 18px 16px }
     .start-tagline { margin:-6px 0 0; text-align:center; color:#555d6c; font-size:15px; font-weight:700; letter-spacing:.06em }
     .start-copy { margin:0; padding:30px 0 28px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.045em }
@@ -39,12 +63,14 @@
     .secondary { border:2px solid var(--navy); background:white; color:var(--navy) }
     .accent { color:var(--navy); background:var(--mustard) }
     .field { display:block; width:100%; min-height:54px; border:1px solid #cbd2dc; border-radius:12px; padding:12px 14px; font-size:18px; letter-spacing:.14em }
+    .code-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center }
+    .paste-button { min-height:48px; padding:10px 14px; border:1px solid #162A56; border-radius:12px; background:#fff; color:#162A56; font-size:14px; cursor:pointer }
     .upload { display:block; border:2px dashed #b9c4d3; border-radius:16px; padding:24px 16px; text-align:center; color:var(--muted); background:#fafbfd; cursor:pointer; font:600 15px/1.45 Arial,sans-serif }
     .upload-icon { display:block; margin:0 auto 10px; color:var(--teal); font-size:32px }
     .upload input { display:block; width:100%; max-width:100%; margin:14px auto 0; font:14px Arial,sans-serif; letter-spacing:normal; color:var(--muted) }
     .upload input::file-selector-button { max-width:100%; margin-right:10px; padding:9px 12px; border:1px solid #cbd2dc; border-radius:9px; background:#fff; color:var(--navy); font:600 14px Arial,sans-serif }
-    .photo-screen { height:100%; min-height:0; display:flex; flex:1; flex-direction:column; align-items:center; padding:12px 14px 10px }
-    .photo-back { align-self:flex-start; width:46px; height:46px; border:2px solid #222; border-radius:50%; color:#222; background:#fff; font:32px/1 Arial,sans-serif; padding:0; }
+    .photo-screen { width:100%; height:100%; min-height:0; display:flex; flex:1; flex-direction:column; align-items:center; padding:12px 14px 10px }
+    .photo-back { align-self:flex-start; flex:0 0 46px; width:46px; height:46px; margin:0; border:2px solid #222; border-radius:50%; color:#222; background:#fff; font:32px/1 Arial,sans-serif; padding:0; }
     .privacy-copy { margin:12px 0 8px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.05em; line-height:1.35 }
     .photo-art { display:block; width:min(100%,300px); max-height:29svh; object-fit:contain; margin:4px 0 6px }
     .photo-prompt { margin:6px 0 10px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.04em; line-height:1.35 }
@@ -55,8 +81,8 @@
     .progress-bars { display:grid; width:100%; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px }
     .progress-bars span { height:10px; border:1px solid #222; border-radius:8px }
     .progress-bars span.active { background:#555d6c }
-    .flow-screen { height:100%; min-height:0; display:flex; flex:1; flex-direction:column; padding:12px 14px 10px }
-    .flow-screen .screen-back { align-self:flex-start; width:46px; height:46px; border:2px solid #222; border-radius:50%; color:#222; background:#fff; font:32px/1 Arial,sans-serif; padding:0; cursor:pointer }
+    .flow-screen { width:100%; height:100%; min-height:0; display:flex; flex:1; flex-direction:column; padding:12px 14px 10px }
+    .flow-screen .screen-back { align-self:flex-start; flex:0 0 46px; width:46px; height:46px; margin:0; border:2px solid #222; border-radius:50%; color:#222; background:#fff; font:32px/1 Arial,sans-serif; padding:0; cursor:pointer }
     .flow-screen .screen-content { margin:auto 0; width:100% }
     .flow-screen .progress-label { text-align:center }
     .preview { display:none; max-width:100%; max-height:240px; margin:16px auto 0; border-radius:12px }
@@ -80,21 +106,63 @@
     <section class="card" id="screen"></section>
     <p class="small">Your data stays private. Verification happens securely.</p>
   </main>
+  <div class="sdk-bridge wrapping-box-container"><main id="main-interface"><div id="controls"><div id="vocal-icon-container"><img id="vocal-guidance-icon-minimal" class="vocal-icon"><img id="vocal-guidance-icon-full" class="vocal-icon"><img id="vocal-guidance-icon-off" class="vocal-icon"></div><button id="liveness-button" disabled></button><button id="enroll-button" disabled></button><button id="verify-button" disabled></button><button id="id-scan-button" disabled></button><button id="photo-id-scan-button" disabled></button><button id="official-id-photo-button" disabled></button><button id="design-showcase-button" disabled></button><p id="status">Initializing</p></div><div id="official-id-photo-container"><div id="official-id-photo-intro-container"></div><div id="official-id-photo-result-container"><h2 id="official-id-photo-result-header-text"></h2><span class="official-id-photo-result-span"></span><img id="official-id-photo-result-image"><button id="official-id-photo-result-download-button"></button></div></div></main><div id="custom-logo-container"><img></div><button id="official-id-photo-session-cancel-button"></button><button id="official-id-photo-intro-continue-button"></button><span id="copy-right-length"></span></div>
+  <footer style="display:none"><span id="copy-right-section"><p id="copy-right"></p><hr></span></footer><div id="theme-transition-overlay"><img id="theme-transition-overlay-img"></div>
   <script>
     const screen = document.querySelector('#screen');
     const back = document.querySelector('#back');
     const API_BASE_URL = 'https://verificationapi-pqwd.onrender.com';
+    let activeAttemptId = null;
+    let currentVerificationCode = null;
+    let codeExpiresAt = null;
+    let countdownHandle = null;
+    function showCodeFromServer() {
+      if (page !== 'code') return;
+      const codeNode = screen.querySelector('#shownCode');
+      if (codeNode) codeNode.textContent = currentVerificationCode || '';
+      const expiryNode = screen.querySelector('#expiryText');
+      if (expiryNode && codeExpiresAt) {
+        const remaining = Math.max(0, Math.ceil((codeExpiresAt.getTime() - Date.now()) / 1000));
+        expiryNode.textContent = 'Expires in ' + String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
+        if (!remaining) { currentVerificationCode = null; clearInterval(countdownHandle); expiryNode.textContent = 'Code expired. Create a new Genu.'; }
+      }
+    }
+    window.VerificationFlow = {
+      getApiBaseUrl: () => API_BASE_URL,
+      getAttemptId: () => activeAttemptId,
+      setStatus: (_title, message) => { const node = document.querySelector('#faceStatus'); if (node && message) node.textContent = message; },
+      beginLivenessAttempt: async () => {
+        const response = await fetch(API_BASE_URL + '/startVerificationAttempt', { method:'POST' });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.attemptId) throw new Error(data.message || 'Could not start verification. Please try again.');
+        activeAttemptId = String(data.attemptId);
+        return activeAttemptId;
+      },
+      onFaceTecExit: async (completed) => {
+        if (!completed || !activeAttemptId) { activeAttemptId = null; alert('Verification was cancelled or did not complete. No code was created.'); show('face'); return; }
+        try {
+          const response = await fetch(API_BASE_URL + '/createVerification', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ attemptId:activeAttemptId }) });
+          const data = await response.json().catch(() => ({}));
+          const value = data.code || data.Code;
+          if (!response.ok || !value) throw new Error(data.message || 'The server could not confirm successful liveness. No code was created.');
+          currentVerificationCode = String(value);
+          codeExpiresAt = new Date(data.expiresAt || data.ExpiresAt);
+          activeAttemptId = null;
+          show('ad');
+        } catch (error) { activeAttemptId = null; alert(error.message); show('face'); }
+      }
+    };
     let page = 'start';
     let photoUrl = '';
     const views = {
-      start: `<div class="start-card"><img class="start-brand" src="genu-logo.png" alt="Genu.me"><div class="start-copy"><p>Quick and secure biometric<br>scan to confirm genuine</p><p>Confirm their / your<br>age, picture match and make<br>sure they are a real person.</p><p>Takes under a minute.</p></div><div class="start-actions"><button class="secondary" data-go="search">Search</button><button class="primary" data-go="photo">Create</button></div></div>`,
-      photo: `<div class="photo-screen"><button class="photo-back" type="button" data-go="start" aria-label="Back">‹</button><p class="privacy-copy">🔒 Your data stays private.<br>Then it disappears.</p><img class="photo-art" src="photo-upload-illustration.png" alt="Illustration of a person holding their photo"><p class="photo-prompt">Upload the photo<br>of who you say you are.</p><label class="photo-picker">Upload Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" class="photo-preview" alt="Selected photo preview"><span class="progress-label">Step 1 of 3</span><div class="progress-bars" aria-label="Step 1 of 3"><span class="active"></span><span></span><span></span></div></div>`,
-      face: `<div class="flow-screen"><button class="screen-back" type="button" data-go="photo" aria-label="Back">‹</button><div class="screen-content"><h1>Confirm it’s really you</h1><p>Complete a live face check. Your photo and live session will be checked before a code is issued.</p><div class="notice">FaceTec verification</div><div class="actions"><button class="primary" data-go="ad">Continue</button></div></div><span class="progress-label">Step 2 of 3</span><div class="progress-bars" aria-label="Step 2 of 3"><span class="active"></span><span class="active"></span><span></span></div></div>`,
+      start: `<div class="start-card"><img class="start-brand" src="../../genu-logo.png" alt="Genu.me"><div class="start-copy"><p>Quick and secure biometric<br>scan to confirm genuine</p><p>Confirm their / your<br>age, picture match and make<br>sure they are a real person.</p><p>Takes under a minute.</p></div><div class="start-actions"><button class="secondary" data-go="search">Search</button><button class="primary" data-go="photo">Create</button></div></div>`,
+      photo: `<div class="photo-screen"><button class="photo-back" type="button" data-go="start" aria-label="Back">‹</button><p class="privacy-copy">🔒 Your data stays private.<br>Then it disappears.</p><img class="photo-art" src="../../photo-upload-illustration.png" alt="Illustration of a person holding their photo"><p class="photo-prompt">Upload the photo<br>of who you say you are.</p><label class="photo-picker">Upload Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" class="photo-preview" alt="Selected photo preview"><span class="progress-label">Step 1 of 3</span><div class="progress-bars" aria-label="Step 1 of 3"><span class="active"></span><span></span><span></span></div></div>`,
+      face: `<div class="flow-screen"><button class="screen-back" type="button" data-go="photo" aria-label="Back">‹</button><div class="screen-content"><h1>Confirm it’s really you</h1><p>Complete a live face check before a code is issued.</p><div class="notice" id="faceStatus">FaceTec verification is ready.</div><div class="actions"><button class="primary" data-start-face>Start face verification</button></div></div><span class="progress-label">Step 2 of 3</span><div class="progress-bars" aria-label="Step 2 of 3"><span class="active"></span><span class="active"></span><span></span></div></div>`,
       ad: `<div class="flow-screen"><div class="screen-content"><h1>Thanks for verifying</h1><p>Your code is ready. Continue to view and share it.</p><div class="notice">Advertisement</div><div class="actions"><button class="primary accent" data-go="code">Continue to code</button></div></div></div>`,
-      code: `<div class="flow-screen code-screen"><button class="screen-back" type="button" data-go="start" aria-label="Back">‹</button><div class="screen-content"><p class="code-note">Your conversation moves<br>forward.<br>The code doesn’t.<br>Once a Genu code is used,<br>it expires.</p><div class="code">123456</div><div class="actions"><button class="primary" data-copy>Copy</button><button class="secondary" data-go="photo">Create new</button></div></div><span class="progress-label">Step 3 of 3</span><div class="progress-bars" aria-label="Step 3 of 3"><span class="active"></span><span class="active"></span><span class="active"></span></div></div>`,
-      search: `<h1>Received a code?</h1><p>Enter the six-digit code you were sent. The server will check whether it is valid and unused.</p><label for="codeInput">Verification code</label><input class="field" id="codeInput" inputmode="numeric" maxlength="6" placeholder="123456"><div class="actions"><button class="primary" data-check>Check code</button><button class="secondary" data-go="start">Back to Start</button></div><p id="checkResult" class="notice hidden" aria-live="polite"></p>`
+      code: `<div class="flow-screen code-screen"><button class="screen-back" type="button" data-go="start" aria-label="Back">‹</button><div class="screen-content"><p class="code-note">Your conversation moves<br>forward.<br>The code doesn’t.<br>Once a Genu code is used,<br>it expires.</p><div class="code" id="shownCode"></div><p id="expiryText"></p><div class="actions"><button class="primary" data-copy>Copy</button><button class="secondary" data-go="photo">Create new</button></div></div><span class="progress-label">Step 3 of 3</span><div class="progress-bars" aria-label="Step 3 of 3"><span class="active"></span><span class="active"></span><span class="active"></span></div></div>`,
+      search: `<div class="flow-screen"><button class="screen-back" type="button" data-go="start" aria-label="Back">‹</button><div class="screen-content"><h1>Received a code?</h1><p>Enter the six-digit code you were sent. The server will check whether it is valid and unused.</p><label for="codeInput">Verification code</label><div class="code-entry"><input class="field" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><button class="paste-button" type="button" data-paste>Paste code</button></div><div class="actions"><button class="primary" data-check>Check code</button></div><p id="checkResult" class="notice hidden" aria-live="polite"></p></div></div>`
     };
-    function show(next) { page = next; screen.innerHTML = views[page]; back.classList.toggle('hidden', page === 'start'); screen.classList.toggle('start-screen', page === 'start'); screen.classList.toggle('photo-screen', page === 'photo'); wire(); }
+    function show(next) { page = next; screen.innerHTML = views[page]; back.classList.toggle('hidden', page === 'start'); screen.classList.toggle('start-screen', page === 'start'); screen.classList.toggle('photo-screen', page === 'photo'); if (page === 'code') { showCodeFromServer(); clearInterval(countdownHandle); countdownHandle = setInterval(showCodeFromServer, 1000); } else { clearInterval(countdownHandle); } wire(); }
     function wire() {
       screen.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
       const photo = screen.querySelector('#photo');
@@ -102,7 +170,9 @@
       const continuePhoto = screen.querySelector('[data-next-photo]');
       if (continuePhoto) continuePhoto.onclick = () => photo?.files.length ? show('face') : alert('Choose a photo to continue.');
       const copy = screen.querySelector('[data-copy]');
-      if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText('123456'); copy.textContent = 'Copied'; } catch { alert('123456'); } };
+      if (copy) copy.onclick = async () => { if (!currentVerificationCode) return; try { await navigator.clipboard.writeText(currentVerificationCode); copy.textContent = 'Copied'; } catch { window.prompt('Copy your verification code:', currentVerificationCode); } };
+      const startFace = screen.querySelector('[data-start-face]');
+      if (startFace) startFace.onclick = () => { startFace.disabled = true; const status = screen.querySelector('#faceStatus'); status.textContent = 'Connecting securely to FaceTec…'; if (window.sampleAppController && window.sampleAppController.faceTecSDKInstance) window.sampleAppController.onLivenessCheckPressed(); else { startFace.disabled = false; status.textContent = 'FaceTec is still initializing. Please try again.'; } };
       const check = screen.querySelector('[data-check]');
       if (check) check.onclick = async () => {
         const input = screen.querySelector('#codeInput');
@@ -124,6 +194,19 @@
         } catch (error) {
           result.textContent = error.message || 'Could not connect to the verification server.';
         } finally { check.disabled = false; }
+      };
+      const paste = screen.querySelector('[data-paste]');
+      if (paste) paste.onclick = async () => {
+        const result = screen.querySelector('#checkResult');
+        try {
+          const clipboardText = await navigator.clipboard.readText();
+          screen.querySelector('#codeInput').value = clipboardText.replace(/\D/g, '').slice(0, 6);
+          result.textContent = 'Code pasted.';
+          result.classList.remove('hidden');
+        } catch (_) {
+          result.textContent = 'Clipboard access is unavailable. Tap the code field and paste instead.';
+          result.classList.remove('hidden');
+        }
       };
     }
     back.onclick = () => show('start'); show('start');
