@@ -1,12 +1,12 @@
 {
-  "name": "facetec-browser-sdk",
-  "version": "10.1.18",
-  "description": "FaceTec Browser SDK & Sample Code",
-  "main": "FaceTecSDK.js",
+  "name": "genu-me-verification-demo",
+  "version": "1.0.0",
+  "description": "Genu.me mobile verification demo using Didit Sandbox",
+  "main": "index.html",
   "scripts": {
-    "facetec-browser-sdk": "live-server --host=localhost --port=8000"
+    "start": "live-server --host=0.0.0.0 --port=8000"
   },
-  "author": "FaceTec, Inc.",
+  "author": "Genu.me",
   "dependencies": {
     "live-server": "^1.2.0"
   }
