@@ -26,24 +26,24 @@ export var Config = (function () {
         // For Color Customization
         var outerBackgroundColor = "#ffffff";
         var frameColor = "#ffffff";
-        var borderColor = "#417FB2";
-        var ovalColor = "#417FB2";
-        var dualSpinnerColor = "#417FB2";
-        var textColor = "#417FB2";
-        var buttonAndFeedbackBarColor = "#417FB2";
+        var borderColor = "#162A56";
+        var ovalColor = "#6EADAE";
+        var dualSpinnerColor = "#6EADAE";
+        var textColor = "#162A56";
+        var buttonAndFeedbackBarColor = "#162A56";
         var buttonAndFeedbackBarTextColor = "#ffffff";
-        var buttonColorHighlight = "#396E99";
-        var buttonColorDisabled = "#B9CCDE";
+        var buttonColorHighlight = "#6EADAE";
+        var buttonColorDisabled = "#B9C8DC";
 
         // For Frame Corner Radius Customization
-        let frameCornerRadius = "20px";
+        let frameCornerRadius = "24px";
 
         // For Cancel Button Customization
         var cancelButtonImage = sdkImageDirectory + "FaceTec_cancel.png";
         var cancelButtonLocation = FaceTecSDK.FaceTecCancelButtonLocation.TopLeft;
 
         // For Image Customization
-        var yourAppLogoImage = sdkImageDirectory + "FaceTec_your_app_logo.png";
+        var yourAppLogoImage = "../../genu-logo.png";
         var securityWatermarkImage = FaceTecSDK.FaceTecSecurityWatermarkImage.FaceTec;
 
 
