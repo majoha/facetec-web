@@ -505,10 +505,9 @@ var SampleAppUtilities = /** @class */ (function () {
     };
     var _a;
     _a = SampleAppUtilities;
-    SampleAppUtilities.vocalGuidanceSoundFilesDirectory = "../../sample-app-resources/Vocal_Guidance_Audio_Files/";
-    SampleAppUtilities.vocalGuidanceFullOnPlayer = new Audio(_a.vocalGuidanceSoundFilesDirectory + "full_vocal_guidance_on.mp3");
-    SampleAppUtilities.vocalGuidanceMinimalOnPlayer = new Audio(_a.vocalGuidanceSoundFilesDirectory + "minimal_vocal_guidance_on.mp3");
-    SampleAppUtilities.vocalGuidanceOffPlayer = new Audio(_a.vocalGuidanceSoundFilesDirectory + "vocal_guidance_off.mp3");
+    SampleAppUtilities.vocalGuidanceFullOnPlayer = new Audio();
+    SampleAppUtilities.vocalGuidanceMinimalOnPlayer = new Audio();
+    SampleAppUtilities.vocalGuidanceOffPlayer = new Audio();
     SampleAppUtilities.vocalGuidanceMode = VocalGuidanceMode.MINIMAL;
     SampleAppUtilities.keyboardAccessibilityStylingOn = false;
     return SampleAppUtilities;

@@ -3,7 +3,7 @@ var ThemeHelpers = /** @class */ (function () {
         var _this = this;
         // Set the default theme
         this.currentTheme = "Config Wizard Theme";
-        this.themeResourceDirectory = "../../sample-app-resources/images/themes/";
+        this.themeResourceDirectory = "../../core-sdk/FaceTec_images/";
         // Save the current app theme in Config and update the SDK
         this.setAppTheme = function (theme) {
             Config.currentCustomization = _this.getCustomizationForTheme(theme);
@@ -16,9 +16,7 @@ var ThemeHelpers = /** @class */ (function () {
         // Get customizations for themes
         this.getCustomizationForTheme = function (theme) {
             var currentCustomization = new FaceTecSDK.FaceTecCustomization();
-            // Add sound customization to the new theme customization
-            var soundFileUtilities = new SoundFileUtilities();
-            currentCustomization = soundFileUtilities.setVocalGuidanceSoundFiles(currentCustomization);
+            // Use FaceTec's built-in vocal guidance resources.
             var retryScreenSlideshowImages = [_this.themeResourceDirectory + "FaceTec_ideal_1.png", _this.themeResourceDirectory + "FaceTec_ideal_2.png", _this.themeResourceDirectory + "FaceTec_ideal_3.png", _this.themeResourceDirectory + "FaceTec_ideal_4.png", _this.themeResourceDirectory + "FaceTec_ideal_5.png"];
             if (theme === "Config Wizard Theme") {
                 currentCustomization = Config.retrieveConfigurationWizardCustomization(FaceTecSDK);

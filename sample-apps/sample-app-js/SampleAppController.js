@@ -45,10 +45,6 @@ var SampleAppController = /** @class */ (function () {
             if (window.VerificationFlow) {
                 window.VerificationFlow.setStatus("Ready to Verify", "Press Verify to begin a liveness check.", "neutral");
             }
-            // Set the sound files that are to be used for Vocal Guidance.
-            SampleAppUtilities.setVocalGuidanceSoundFiles();
-            // Set the strings to be used for group names, field names, and placeholder texts for the FaceTec ID Scan User OCR Confirmation Screen.
-            SampleAppUtilities.setOCRLocalization();
             DeveloperStatusMessages.logAndDisplayMessage("Initialized Successfully.");
         };
         // Handle initialization unsuccess

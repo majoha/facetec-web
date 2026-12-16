@@ -6,27 +6,17 @@
   <meta name="theme-color" content="#162A56">
   <title>Genu.me — Flow Prototype</title>
   <base href="./sample-apps/sample-app-js/">
-  <script src="../../sample-app-resources/js/very-old-browser-check.js"></script>
   <script type="module">import { Config } from "../../Config.js"; window.Config = Config;</script>
-  <script>fetch('../../sample-app-resources/FaceTec_OCR_Customization.json').then(r=>r.json()).then(data=>window.ocrLocalizationJSON=data).catch(()=>{});</script>
   <script src="../../core-sdk/FaceTecSDK.js/FaceTecSDK.js"></script>
   <script src="./utilities/SampleAppUIFunctions.js"></script>
   <script src="./utilities/SampleAppUtilities.js"></script>
   <script src="./utilities/ThemeHelpers.js"></script>
-  <script src="./utilities/SoundFileUtilities.js"></script>
   <script src="./utilities/FaceTecStatusEnumFriendlyText.js"></script>
   <script src="./utilities/DeveloperStatusMessages.js"></script>
   <script src="./utilities/SampleAppNetworkingRequest.js"></script>
   <script src="./SessionRequestProcessor.js"></script>
   <script src="./SampleAppController.js"></script>
   <script>
-    var upgrade_png='../../sample-app-resources/images/upgrade.png';
-    var facescan_successful_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/facescan_successful_sound_file.mp3';
-    var please_frame_your_face_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_frame_your_face_sound_file.mp3';
-    var please_move_closer_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_move_closer_sound_file.mp3';
-    var please_press_button_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_press_button_sound_file.mp3';
-    var please_retry_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/please_retry_sound_file.mp3';
-    var uploading_sound_file_mp3='../../sample-app-resources/Vocal_Guidance_Audio_Files/uploading_sound_file.mp3';
   </script>
   <style>
     :root { color-scheme: light; --navy:#162A56; --teal:#6EADAE; --mustard:#E3B35B; --ink:#25324a; --muted:#687386; --paper:#f5f7fa; }
