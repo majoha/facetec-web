@@ -109,7 +109,7 @@
     let photoUrl = '';
     const views = {
       start: `<div class="start-card"><img class="start-brand" src="./genu-logo.png" alt="Genu.me"><div class="start-copy"><p>Quick and secure biometric<br>scan to confirm genuine</p><p>Confirm their / your<br>age, picture match and make<br>sure they are a real person.</p><p>Takes under a minute.</p></div><div class="start-actions"><button class="secondary" data-go="search">Search</button><button class="primary" data-go="photo">Create</button></div></div>`,
-      photo: `<div class="photo-screen"><button class="photo-back" type="button" data-go="start" aria-label="Back">‹</button><p class="privacy-copy">🔒 Your photo is sent securely<br>for this verification.</p><img class="photo-art" src="./photo-upload-illustration.png" alt="Illustration of a person holding their photo"><p class="photo-prompt">Upload the photo<br>of who you say you are.</p><label class="photo-picker">Upload Photo<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user"></label><img id="preview" class="photo-preview" alt="Selected photo preview"><span class="progress-label">Step 1 of 3</span><div class="progress-bars" aria-label="Step 1 of 3"><span class="active"></span><span></span><span></span></div></div>`,
+      photo: `<div class="photo-screen"><button class="photo-back" type="button" data-go="start" aria-label="Back">‹</button><p class="privacy-copy">🔒 Your photo is sent securely<br>and the session is deleted after the check.</p><img class="photo-art" src="./photo-upload-illustration.png" alt="Illustration of a person holding their photo"><p class="photo-prompt">Upload the photo<br>of who you say you are.</p><label class="photo-picker">Upload Photo<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user"></label><img id="preview" class="photo-preview" alt="Selected photo preview"><span class="progress-label">Step 1 of 3</span><div class="progress-bars" aria-label="Step 1 of 3"><span class="active"></span><span></span><span></span></div></div>`,
       face: `<div class="flow-screen"><button class="screen-back" type="button" data-go="photo" aria-label="Back">‹</button><div class="screen-content"><h1>Confirm it’s really you</h1><p>Didit will check that your live face is real and matches the photo you uploaded.</p><label class="notice" style="display:flex;gap:10px;align-items:flex-start"><input id="biometricConsent" type="checkbox" style="margin-top:3px">I agree to send my uploaded photo to Didit for face matching and to complete a live face check.</label><div class="notice" id="faceStatus" style="margin-top:12px">Your photo is ready. Continue to open the secure Didit check.</div><div class="actions"><button class="primary" data-start-face>Continue to face check</button></div></div><span class="progress-label">Step 2 of 3</span><div class="progress-bars" aria-label="Step 2 of 3"><span class="active"></span><span class="active"></span><span></span></div></div>`,
       ad: `<div class="flow-screen"><div class="screen-content"><h1>Thanks for verifying</h1><p>Your code is ready. Continue to view and share it.</p><div class="notice">Advertisement</div><div class="actions"><button class="primary accent" data-go="code">Continue to code</button></div></div></div>`,
       code: `<div class="flow-screen code-screen"><button class="screen-back" type="button" data-go="start" aria-label="Back">‹</button><div class="screen-content"><p class="code-note">Your conversation moves<br>forward.<br>The code doesn’t.<br>Once a Genu code is used,<br>it expires.</p><div class="code" id="shownCode"></div><p id="expiryText"></p><div class="actions"><button class="primary" data-copy>Copy</button><button class="secondary" data-go="photo">Create new</button></div></div><span class="progress-label">Step 3 of 3</span><div class="progress-bars" aria-label="Step 3 of 3"><span class="active"></span><span class="active"></span><span class="active"></span></div></div>`,
@@ -137,6 +137,7 @@
           const data = await response.json().catch(() => ({}));
           if (!response.ok || !data.url || !data.attemptId) throw new Error(data.message || 'Could not start the Didit session.');
           activeAttemptId = String(data.attemptId);
+          sessionStorage.setItem('genuDiditAttemptId', activeAttemptId);
           window.location.assign(data.url);
         } catch (error) { startFace.disabled = false; status.textContent = error.message || 'Could not connect to the verification server.'; }
       };
@@ -178,8 +179,9 @@
     }
     async function resumeDiditReturn() {
       const params = new URLSearchParams(window.location.search);
-      const attemptId = params.get('attemptId');
+      const attemptId = params.get('attemptId') || sessionStorage.getItem('genuDiditAttemptId');
       if (!attemptId) return false;
+      sessionStorage.setItem('genuDiditAttemptId', attemptId);
       history.replaceState({}, '', window.location.pathname);
       activeAttemptId = attemptId;
       show('face');
@@ -193,11 +195,18 @@
           const response = await fetch(API_BASE_URL + '/didit/complete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ attemptId }) });
           data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.message || 'The server could not confirm the Didit result.');
+          if (data.deletionPending) {
+            status.textContent = 'Your check is complete. Removing its verification data…';
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            continue;
+          }
           if (data.code) break;
-          if (data.status === 'Declined' || data.status === 'Abandoned' || data.status === 'Expired') throw new Error('The face check was not approved. Please upload a photo and try again.');
+          if (data.status === 'Declined') { sessionStorage.removeItem('genuDiditAttemptId'); throw new Error('The face check was not approved. Please upload a photo and try again.'); }
+          if (data.status === 'Abandoned' || data.status === 'Expired') throw new Error('The face check did not finish. Please upload a photo and try again.');
           await new Promise(resolve => setTimeout(resolve, 2500));
         }
-        if (!data?.code) throw new Error('The result is still processing. Please return to Genu.me and try again shortly.');
+        if (!data?.code) throw new Error(data?.deletionPending ? 'Your check finished, but the server could not yet confirm deletion of the Didit data. Reload this page to retry.' : 'The result is still processing. Please return to Genu.me and try again shortly.');
+        sessionStorage.removeItem('genuDiditAttemptId');
         currentVerificationCode = String(data.code);
         codeExpiresAt = new Date(data.expiresAt);
         activeAttemptId = null;
