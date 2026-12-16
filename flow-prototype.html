@@ -8,14 +8,27 @@
   <style>
     :root { color-scheme: light; --navy:#162A56; --teal:#6EADAE; --mustard:#E3B35B; --ink:#25324a; --muted:#687386; --paper:#f5f7fa; }
     * { box-sizing:border-box }
-    body { margin:0; min-height:100vh; padding:20px 16px 40px; background:var(--paper); color:var(--ink); font-family:"Copperplate", "Arial Narrow", Arial, sans-serif; }
+    body { margin:0; min-height:100svh; padding:8px 10px; background:var(--paper); color:var(--ink); font-family:"Copperplate", "Arial Narrow", Arial, sans-serif; }
     .app { max-width:540px; margin:0 auto }
-    header { display:flex; align-items:center; gap:14px; min-height:54px; margin-bottom:20px }
+    header { display:flex; align-items:center; gap:14px; min-height:44px; margin-bottom:8px }
     .back { border:0; background:transparent; color:var(--navy); font-size:16px; padding:10px 4px; cursor:pointer }
     .brand { margin:auto; color:var(--navy); font-size:32px; font-weight:800; letter-spacing:-2px }
     .brand span { color:var(--teal) }
     .step-tag { display:inline-block; padding:7px 11px; border-radius:20px; background:#e9edf4; color:var(--navy); font:700 12px Arial,sans-serif; letter-spacing:.04em }
-    .card { background:#fff; border:1px solid #e3e7ed; border-radius:22px; padding:28px 22px; box-shadow:0 12px 32px #162a5610 }
+    .start-brand { display:block; width:min(100%,380px); height:auto; margin:0 auto 0 }
+    #screen.start-screen { padding:0; overflow:hidden; border:0; border-radius:0; box-shadow:none; background:#fff }
+    .app:has(#screen.start-screen) header { display:none }
+    .app:has(#screen.photo-screen) header .back { display:none }
+    .app > header { display:none }
+    .start-card { min-height:0; display:flex; flex-direction:column; padding:12px 18px 16px }
+    .start-tagline { margin:-6px 0 0; text-align:center; color:#555d6c; font-size:15px; font-weight:700; letter-spacing:.06em }
+    .start-copy { margin:0; padding:28px 0 20px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.045em }
+    .start-copy p { margin:0 0 18px; color:#555d6c; line-height:1.4 }
+    .start-copy p:last-child { margin-bottom:0 }
+    .start-actions { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:0 }
+    .start-actions .primary, .start-actions .secondary { min-height:62px; border:3px solid #000; border-radius:40px; background:#fff; color:#555d6c; font-weight:400 }
+    .start-actions .primary:hover, .start-actions .secondary:hover { background:#f4f6f9 }
+    .card { background:#fff; border:1px solid #e3e7ed; border-radius:22px; padding:18px 18px; box-shadow:0 12px 32px #162a5610 }
     h1 { color:var(--navy); font-size:27px; line-height:1.15; margin:18px 0 10px }
     p { color:var(--muted); line-height:1.55; margin:8px 0 20px }
     .actions { display:grid; gap:12px; margin-top:22px }
@@ -29,17 +42,40 @@
     .upload-icon { display:block; margin:0 auto 10px; color:var(--teal); font-size:32px }
     .upload input { display:block; width:100%; max-width:100%; margin:14px auto 0; font:14px Arial,sans-serif; letter-spacing:normal; color:var(--muted) }
     .upload input::file-selector-button { max-width:100%; margin-right:10px; padding:9px 12px; border:1px solid #cbd2dc; border-radius:9px; background:#fff; color:var(--navy); font:600 14px Arial,sans-serif }
+    .photo-screen { min-height:0; display:flex; flex-direction:column; align-items:center; padding:12px 14px 10px }
+    .photo-back { align-self:flex-start; width:46px; height:46px; border:2px solid #222; border-radius:50%; color:#222; background:#fff; font:32px/1 Arial,sans-serif; padding:0; }
+    .privacy-copy { margin:12px 0 8px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.05em; line-height:1.35 }
+    .photo-art { display:block; width:min(100%,300px); max-height:29svh; object-fit:contain; margin:4px 0 6px }
+    .photo-prompt { margin:6px 0 10px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.04em; line-height:1.35 }
+    .photo-picker { display:block; width:auto; max-width:100%; padding:12px 28px; border:3px solid #111; border-radius:40px; color:#687386; background:#fff; font:16px Arial,sans-serif; cursor:pointer }
+    .photo-picker input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%) }
+    .photo-preview { display:none; max-width:180px; max-height:100px; margin:8px auto; object-fit:contain }
+    .progress-label { margin-top:18px; padding-top:4px; color:#555d6c; font:16px Arial,sans-serif }
+    .progress-bars { display:grid; width:100%; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px }
+    .progress-bars span { height:10px; border:1px solid #222; border-radius:8px }
+    .progress-bars span.active { background:#555d6c }
+    .flow-screen { min-height:0; display:flex; flex-direction:column; padding:12px 14px 10px }
+    .flow-screen .screen-back { align-self:flex-start; width:46px; height:46px; border:2px solid #222; border-radius:50%; color:#222; background:#fff; font:32px/1 Arial,sans-serif; padding:0; cursor:pointer }
+    .flow-screen .screen-content { margin:20px 0; width:100% }
+    .flow-screen .progress-label { text-align:center }
     .preview { display:none; max-width:100%; max-height:240px; margin:16px auto 0; border-radius:12px }
     .notice { border-radius:12px; padding:13px 14px; background:#edf6f6; color:#315d60; font:14px/1.45 Arial,sans-serif }
     .code { margin:18px 0; text-align:center; color:var(--navy); font:800 38px Arial,sans-serif; letter-spacing:.22em }
-    .small { text-align:center; color:var(--muted); font:13px/1.5 Arial,sans-serif }
+    .code-note { margin:0 0 18px; text-align:center; color:#555d6c; font-weight:700; letter-spacing:.045em; line-height:1.45 }
+    .code-screen .screen-content { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:18px }
+    .code-screen .code-note { margin:0 0 28px; font-size:15px }
+    .code-screen .code { margin:0 0 18px; font-size:clamp(54px,16vw,78px); letter-spacing:.12em; line-height:1 }
+    .code-screen .actions { width:100%; max-width:250px; gap:12px; margin-top:0 }
+    .code-screen .primary, .code-screen .secondary { min-height:48px; padding:10px 18px; border:2px solid #111; border-radius:32px; background:#fff; color:#687386; font-size:14px; font-weight:400 }
+    .small { display:none; text-align:center; color:var(--muted); font:13px/1.5 Arial,sans-serif }
     .hidden { display:none !important }
-    @media (min-width:600px) { body { padding-top:40px } .card { padding:36px } }
+    @media (max-height:700px) { .photo-art { max-height:23svh } .start-copy { padding:16px 0 12px } .start-copy p { margin-bottom:12px } .flow-screen .screen-content { margin:10px 0 } .code-screen .code-note { margin-bottom:18px } }
+    @media (min-width:600px) { body { padding:12px } .app { max-width:540px } }
   </style>
 </head>
 <body>
   <main class="app">
-    <header><button class="back" id="back" aria-label="Back">← Back</button><div class="brand">genu<span>.</span>me</div><div style="width:68px"></div></header>
+    <header><button class="back" id="back" aria-label="Back">← Back</button><div class="brand" aria-hidden="true">genu<span>.</span>me</div><div style="width:68px"></div></header>
     <section class="card" id="screen"></section>
     <p class="small">Your data stays private. Verification happens securely.</p>
   </main>
@@ -49,18 +85,18 @@
     let page = 'start';
     let photoUrl = '';
     const views = {
-      start: `<span class="step-tag">START</span><h1>Before you go further, get a Genu.</h1><p>Choose what you need to do. Create a verified code to share, or check a code someone sent you.</p><div class="actions"><button class="primary" data-go="photo">Create a Genu</button><button class="secondary" data-go="search">Search with a code</button></div>`,
-      photo: `<span class="step-tag">2A</span><h1>Add a photo</h1><p>Upload a clear photo of yourself. This photo will be compared with your live verification.</p><label class="upload"><span class="upload-icon" aria-hidden="true">＋</span>Choose a photo from your device<input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Selected photo preview"></label><div class="actions"><button class="primary" data-next-photo>Continue to FaceTec</button></div>`,
-      face: `<span class="step-tag">3A</span><h1>Confirm it’s really you</h1><p>Complete a live face check. Your photo and live session will be checked before a code is issued.</p><div class="notice">FaceTec verification</div><div class="actions"><button class="primary" data-go="ad">Continue</button></div>`,
-      ad: `<span class="step-tag">4A</span><h1>Thanks for verifying</h1><p>Your code is ready. Continue to view and share it.</p><div class="notice">Advertisement</div><div class="actions"><button class="primary accent" data-go="code">Continue to code</button></div>`,
-      code: `<span class="step-tag">5A</span><h1>Your Genu code</h1><p>Share this code.</p><div class="code">123456</div><div class="actions"><button class="primary" data-copy>Copy code</button><button class="secondary" data-go="photo">Create new</button></div>`,
-      search: `<span class="step-tag">1B</span><h1>Received a code?</h1><p>Enter the six-digit code you were sent. The server will check whether it is valid and unused.</p><label for="codeInput">Verification code</label><input class="field" id="codeInput" inputmode="numeric" maxlength="6" placeholder="123456"><div class="actions"><button class="primary" data-check>Check code</button><button class="secondary" data-go="start">Back to Start</button></div><p id="checkResult" class="notice hidden" aria-live="polite"></p>`
+      start: `<div class="start-card"><img class="start-brand" src="genu-logo.png" alt="Genu.me"><div class="start-copy"><p>Quick and secure biometric<br>scan to confirm genuine</p><p>Confirm their / your<br>age, picture match and make<br>sure they are a real person.</p><p>Takes under a minute.</p></div><div class="start-actions"><button class="secondary" data-go="search">Search</button><button class="primary" data-go="photo">Create</button></div></div>`,
+      photo: `<div class="photo-screen"><button class="photo-back" type="button" data-go="start" aria-label="Back">‹</button><p class="privacy-copy">🔒 Your data stays private.<br>Then it disappears.</p><img class="photo-art" src="photo-upload-illustration.png" alt="Illustration of a person holding their photo"><p class="photo-prompt">Upload the photo<br>of who you say you are.</p><label class="photo-picker">Upload Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" class="photo-preview" alt="Selected photo preview"><span class="progress-label">Step 1 of 3</span><div class="progress-bars" aria-label="Step 1 of 3"><span class="active"></span><span></span><span></span></div></div>`,
+      face: `<div class="flow-screen"><button class="screen-back" type="button" data-go="photo" aria-label="Back">‹</button><div class="screen-content"><h1>Confirm it’s really you</h1><p>Complete a live face check. Your photo and live session will be checked before a code is issued.</p><div class="notice">FaceTec verification</div><div class="actions"><button class="primary" data-go="ad">Continue</button></div></div><span class="progress-label">Step 2 of 3</span><div class="progress-bars" aria-label="Step 2 of 3"><span class="active"></span><span class="active"></span><span></span></div></div>`,
+      ad: `<h1>Thanks for verifying</h1><p>Your code is ready. Continue to view and share it.</p><div class="notice">Advertisement</div><div class="actions"><button class="primary accent" data-go="code">Continue to code</button></div>`,
+      code: `<div class="flow-screen code-screen"><button class="screen-back" type="button" data-go="start" aria-label="Back">‹</button><div class="screen-content"><p class="code-note">Your conversation moves<br>forward.<br>The code doesn’t.<br>Once a Genu code is used,<br>it expires.</p><div class="code">123456</div><div class="actions"><button class="primary" data-copy>Copy</button><button class="secondary" data-go="photo">Create new</button></div></div><span class="progress-label">Step 3 of 3</span><div class="progress-bars" aria-label="Step 3 of 3"><span class="active"></span><span class="active"></span><span class="active"></span></div></div>`,
+      search: `<h1>Received a code?</h1><p>Enter the six-digit code you were sent. The server will check whether it is valid and unused.</p><label for="codeInput">Verification code</label><input class="field" id="codeInput" inputmode="numeric" maxlength="6" placeholder="123456"><div class="actions"><button class="primary" data-check>Check code</button><button class="secondary" data-go="start">Back to Start</button></div><p id="checkResult" class="notice hidden" aria-live="polite"></p>`
     };
-    function show(next) { page = next; screen.innerHTML = views[page]; back.classList.toggle('hidden', page === 'start'); wire(); }
+    function show(next) { page = next; screen.innerHTML = views[page]; back.classList.toggle('hidden', page === 'start'); screen.classList.toggle('start-screen', page === 'start'); screen.classList.toggle('photo-screen', page === 'photo'); wire(); }
     function wire() {
       screen.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
       const photo = screen.querySelector('#photo');
-      if (photo) photo.onchange = () => { const f = photo.files[0]; if (!f) return; if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(f); const img = screen.querySelector('#preview'); img.src = photoUrl; img.style.display = 'block'; };
+      if (photo) photo.onchange = () => { const f = photo.files[0]; if (!f) return; if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(f); show('face'); };
       const continuePhoto = screen.querySelector('[data-next-photo]');
       if (continuePhoto) continuePhoto.onclick = () => photo?.files.length ? show('face') : alert('Choose a photo to continue.');
       const copy = screen.querySelector('[data-copy]');
