@@ -16,7 +16,7 @@ Add these environment variables to the `VerificationApi` service in Render:
 
 - `DIDIT_API_KEY`: the Sandbox API key. Keep it on the server; never put it in this web project.
 - `DIDIT_WORKFLOW_ID`: the published Sandbox workflow ID with Liveness and Face Match enabled.
-- `DIDIT_CALLBACK_URL`: the HTTPS URL of `flow-prototype.html` on the deployed Genu.me site.
+- `DIDIT_CALLBACK_URL`: the HTTPS URL of `face-check.html` on the deployed Genu.me site.
 - `GENU_ALLOWED_ORIGIN`: the origin of the deployed Genu.me site, without a path (for example, `https://your-genu-site.onrender.com`).
 
 Add the Genu.me site origin to the Sandbox application's allowed domains in Didit. Sandbox sessions are free and their outcomes are simulated; the mobile redirect and service integration can be demonstrated, but this does not verify real liveness decisions. The API's demo session and code state is held in memory and is cleared when its Render service restarts.
